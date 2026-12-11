@@ -852,8 +852,43 @@
     </div>
   </div>
 
+  <!-- Modal 5: Long-Press Student Actions (Edit Name / Remove) -->
+  <div id="modal-student-actions" class="fixed inset-0 z-50 hidden bg-[#291503]/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border-2 border-amber-300 overflow-hidden">
+      <div class="px-5 py-4 bg-gradient-to-r from-[#422006] via-[#713F12] to-[#92400E] text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm flex items-center gap-2">
+          <i data-lucide="user-cog" class="w-4 h-4 text-yellow-300"></i>
+          Student Options
+        </h3>
+        <button type="button" onclick="closeModal('modal-student-actions')" class="text-amber-200 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="bg-yellow-50/80 border border-amber-200 rounded-xl p-3">
+          <p id="student-action-current-name" class="font-extrabold text-sm text-[#422006]">Student Name</p>
+          <p id="student-action-current-meta" class="font-mono text-xs text-amber-900/75 mt-0.5">ID • Year</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="edit-student-name-input" class="block text-xs font-bold text-[#422006] uppercase">Edit Student Name</label>
+          <input type="text" id="edit-student-name-input" placeholder="Enter new full name" class="w-full px-3.5 py-2 rounded-xl border border-amber-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-amber-100">
+          <button type="button" id="student-action-save-btn" class="flex-1 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-[#422006] shadow transition">
+            Save Name
+          </button>
+          <button type="button" id="student-action-remove-btn" class="flex-1 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white shadow transition">
+            Remove Student
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = 'iiee_portal_state_v4';
+    const STORAGE_KEY = 'iiee_portal_state_v5';
     const PORTAL_PASSCODE = 'IIEE2026';
     const YEAR_LEVELS = ['1st Year', '2nd Year', '3rd Year', '4th Year'];
     let defaultMembershipFee = 150;
@@ -861,67 +896,10 @@
     const DEFAULT_DATA = {
       defaultFee: 150,
       loggedInOfficer: null,
-      students: [
-        { id: '2026-10801-EE', name: 'Alcantara, Justine Mae R.', year: '1st Year', paid: true, amountPaid: 150, receiptNo: 'OR-2026-101', paidDate: '2026-09-10 09:15 AM' },
-        { id: '2026-10814-EE', name: 'Bautista, Karl Vincent D.', year: '1st Year', paid: false, amountPaid: 0, receiptNo: '', paidDate: '' },
-        { id: '2026-10829-EE', name: 'Castillo, Sophia Nicole L.', year: '1st Year', paid: true, amountPaid: 150, receiptNo: 'OR-2026-102', paidDate: '2026-09-11 10:20 AM' },
-        { id: '2025-10612-EE', name: 'Dela Cruz, Marc Anthony P.', year: '2nd Year', paid: true, amountPaid: 150, receiptNo: 'OR-2026-103', paidDate: '2026-09-12 01:40 PM' },
-        { id: '2025-10645-EE', name: 'Evangelista, Trisha Anne G.', year: '2nd Year', paid: false, amountPaid: 0, receiptNo: '', paidDate: '' },
-        { id: '2024-10415-EE', name: 'Fernandez, John Paolo S.', year: '3rd Year', paid: false, amountPaid: 0, receiptNo: '', paidDate: '' },
-        { id: '2024-10482-EE', name: 'Gonzales, Alyssa Marie V.', year: '3rd Year', paid: true, amountPaid: 150, receiptNo: 'OR-2026-104', paidDate: '2026-09-14 03:05 PM' },
-        { id: '2023-10289-EE', name: 'Hernandez, Christian Jay M.', year: '4th Year', paid: true, amountPaid: 150, receiptNo: 'OR-2026-105', paidDate: '2026-09-15 11:12 AM' },
-        { id: '2023-10310-EE', name: 'Ignacio, Patricia Mae T.', year: '4th Year', paid: false, amountPaid: 0, receiptNo: '', paidDate: '' }
-      ],
-      events: [
-        {
-          id: 'EVT-01',
-          title: '1st General Assembly & Induction of Officers',
-          date: '2026-09-18',
-          time: '08:00 AM - 12:00 PM',
-          venue: 'CEA Engineering Auditorium',
-          category: 'General Assembly',
-          attendees: [
-            { studentId: '2023-10289-EE', timestamp: '2026-09-18 08:35 AM', method: 'QR Scan' },
-            { studentId: '2024-10482-EE', timestamp: '2026-09-18 08:41 AM', method: 'QR Scan' }
-          ]
-        },
-        {
-          id: 'EVT-02',
-          title: 'Philippine Electrical Code (PEC) & Solar PV Design Seminar',
-          date: '2026-10-12',
-          time: '01:00 PM - 05:00 PM',
-          venue: 'Main AVR / Hall B',
-          category: 'Technical Seminar',
-          attendees: [
-            { studentId: '2026-10801-EE', timestamp: '2026-10-12 01:18 PM', method: 'QR Scan' }
-          ]
-        },
-        {
-          id: 'EVT-03',
-          title: 'Regional EE Quiz Bowl & Power Systems Workshop',
-          date: '2026-11-20',
-          time: '09:00 AM - 04:00 PM',
-          venue: 'EE Power Systems Laboratory',
-          category: 'Quiz Bowl',
-          attendees: []
-        },
-        {
-          id: 'EVT-04',
-          title: 'IIEE Year-End Fellowship & Safety Orientation',
-          date: '2026-12-12',
-          time: '08:30 AM - 11:30 AM',
-          venue: 'University Gymnasium',
-          category: 'Workshop',
-          attendees: []
-        }
-      ],
+      students: [],
+      events: [],
       officers: [],
-      officerAttendance: {
-        'EVT-01': [],
-        'EVT-02': [],
-        'EVT-03': [],
-        'EVT-04': []
-      }
+      officerAttendance: {}
     };
 
     function normalizeYearLevel(yr) {
@@ -942,6 +920,8 @@
     let activeCameraScope = null;
     let isCameraTransitioning = false;
     let lastScanCooldown = { id: null, time: 0 };
+    let longPressTimer = null;
+    let longPressTriggered = false;
 
     function loadState() {
       try {
@@ -956,10 +936,10 @@
                 return { ...rest, year: normalizeYearLevel(rest.year) };
               });
             if (!Array.isArray(parsed.officers)) {
-              parsed.officers = JSON.parse(JSON.stringify(DEFAULT_DATA.officers));
+              parsed.officers = [];
             }
             if (!parsed.officerAttendance || typeof parsed.officerAttendance !== 'object') {
-              parsed.officerAttendance = JSON.parse(JSON.stringify(DEFAULT_DATA.officerAttendance));
+              parsed.officerAttendance = {};
             }
             return parsed;
           }
@@ -1354,16 +1334,28 @@
             </div>
             <div class="divide-y divide-amber-100">
               ${list.length > 0 ? list.map(st => `
-                <div class="px-5 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-yellow-50/50">
-                  <div>
+                <div
+                  data-student-id="${escapeHtml(st.id)}"
+                  onmousedown="startStudentLongPress(event, '${escapeHtml(st.id)}')"
+                  onmouseup="cancelStudentLongPress()"
+                  onmouseleave="cancelStudentLongPress()"
+                  ontouchstart="startStudentLongPress(event, '${escapeHtml(st.id)}')"
+                  ontouchend="cancelStudentLongPress()"
+                  ontouchcancel="cancelStudentLongPress()"
+                  oncontextmenu="event.preventDefault(); openStudentActionModal('${escapeHtml(st.id)}');"
+                  class="px-5 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-yellow-50/70 select-none cursor-pointer transition"
+                >
+                  <div onmousedown="startStudentLongPress(event, '${escapeHtml(st.id)}')" ontouchstart="startStudentLongPress(event, '${escapeHtml(st.id)}')">
                     <div class="font-bold text-sm text-[#1C1917]">${escapeHtml(st.name)}</div>
                     <div class="font-mono text-xs text-amber-900/75">${escapeHtml(st.id)} • ${escapeHtml(st.year)}</div>
                   </div>
-                  <span class="px-2.5 py-1 rounded-full text-xs font-extrabold border ${
-                    st.paid
-                      ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                      : 'bg-amber-100 text-[#B45309] border-amber-300'
-                  }">${st.paid ? 'Paid' : 'Unpaid'}</span>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-full text-xs font-extrabold border ${
+                      st.paid
+                        ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                        : 'bg-amber-100 text-[#B45309] border-amber-300'
+                    }">${st.paid ? 'Paid' : 'Unpaid'}</span>
+                  </div>
                 </div>
               `).join('') : `<div class="px-5 py-6 text-xs text-amber-800/60">No students in ${escapeHtml(yr)}.</div>`}
             </div>
@@ -1373,468 +1365,416 @@
       refreshIcons();
     }
 
-    function renderMembershipTable() {
-      const tbody = document.getElementById('membership-table-body');
-      const unpaidChips = document.getElementById('mem-unpaid-chips');
-      const paidBadge = document.getElementById('membership-paid-badge');
-      if (!tbody) return;
-
-      const filterVal = document.getElementById('membership-filter')?.value || 'Paid';
-      const searchVal = (document.getElementById('membership-search')?.value || '').trim().toLowerCase();
-      const students = Array.isArray(appState.students) ? appState.students : [];
-      const paidCount = students.filter(s => Boolean(s.paid)).length;
-      if (paidBadge) paidBadge.textContent = `${paidCount} Paid`;
-
-      if (unpaidChips) {
-        const unpaidList = students.filter(s => !s.paid);
-        unpaidChips.innerHTML = unpaidList.length > 0
-          ? unpaidList.map(st => `
-              <button type="button" onclick="const inp = document.getElementById('mem-manual-input'); if (inp) { inp.value = '${escapeHtml(st.id)}'; }" class="px-2.5 py-1 rounded-lg bg-white hover:bg-yellow-100 border border-amber-300 text-xs font-mono font-bold text-[#422006]">
-                ${escapeHtml(st.id)}
-              </button>
-            `).join('')
-          : `<span class="text-xs text-emerald-800 font-semibold">All students paid!</span>`;
-      }
-
-      const filtered = students.filter(st => {
-        if (filterVal === 'Paid' && !st.paid) return false;
-        if (filterVal === 'Unpaid' && st.paid) return false;
-        if (!searchVal) return true;
-        return (
-          String(st.id).toLowerCase().includes(searchVal) ||
-          String(st.name).toLowerCase().includes(searchVal) ||
-          String(st.receiptNo || '').toLowerCase().includes(searchVal)
-        );
-      });
-
-      tbody.innerHTML = filtered.length > 0 ? filtered.map(st => `
-        <tr class="hover:bg-yellow-50/70">
-          <td class="py-3 px-4 font-mono text-xs font-bold text-[#422006]">${escapeHtml(st.id)}</td>
-          <td class="py-3 px-4 font-bold text-[#1C1917]">${escapeHtml(st.name)}</td>
-          <td class="py-3 px-4 text-xs font-semibold text-amber-900">${escapeHtml(st.year)}</td>
-          <td class="py-3 px-4">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${
-              st.paid ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-amber-100 text-[#B45309] border-amber-300'
-            }">${st.paid ? 'Paid' : 'Unpaid'}</span>
-          </td>
-          <td class="py-3 px-4 font-mono text-xs font-bold">${st.paid ? `₱${Number(st.amountPaid || defaultMembershipFee).toFixed(2)}` : '₱0.00'}</td>
-          <td class="py-3 px-4 font-mono text-xs">${escapeHtml(st.receiptNo || '—')}</td>
-          <td class="py-3 px-4 text-xs font-mono">${escapeHtml(st.paidDate || '—')}</td>
-          <td class="py-3 px-4 text-right">
-            ${!st.paid ? `<button type="button" onclick="const inp = document.getElementById('mem-manual-input'); if (inp) { inp.value = '${escapeHtml(st.id)}'; } handleMembershipManualScan();" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#422006] text-xs font-extrabold">Mark Paid</button>` : `<span class="text-xs text-emerald-700 font-bold">Cleared</span>`}
-          </td>
-        </tr>
-      `).join('') : `<tr><td colspan="8" class="py-8 text-center text-xs text-amber-800/60">No matching membership records.</td></tr>`;
+    function startStudentLongPress(event, studentId) {
+      if (event && event.type === 'mousedown' && event.button !== 0) return;
+      cancelStudentLongPress();
+      longPressTriggered = false;
+      longPressTimer = setTimeout(() => {
+        longPressTriggered = true;
+        openStudentActionModal(studentId);
+      }, 550);
     }
 
-    function renderEventsView() {
-      const listEl = document.getElementById('events-list-container');
-      const panelEl = document.getElementById('event-attendance-panel');
-      const countPill = document.getElementById('events-count-pill');
-      const events = Array.isArray(appState.events) ? appState.events : [];
-      if (countPill) countPill.textContent = `${events.length} Events`;
-      if (!listEl || !panelEl) return;
+    function cancelStudentLongPress() {
+      if (longPressTimer) {
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+      }
+    }
 
-      if (events.length > 0 && (!selectedEventId || !events.some(e => e.id === selectedEventId))) {
-        selectedEventId = events[0].id;
+    function openStudentActionModal(studentId) {
+      const student = (appState.students || []).find(s => String(s.id).toUpperCase() === String(studentId).toUpperCase());
+      if (!student) return;
+
+      const nameLabel = document.getElementById('student-action-current-name');
+      const metaLabel = document.getElementById('student-action-current-meta');
+      const inputEl = document.getElementById('edit-student-name-input');
+      const saveBtn = document.getElementById('student-action-save-btn');
+      const removeBtn = document.getElementById('student-action-remove-btn');
+
+      if (nameLabel) nameLabel.textContent = student.name;
+      if (metaLabel) metaLabel.textContent = `${student.id} • ${student.year}`;
+      if (inputEl) {
+        inputEl.value = student.name;
+        setTimeout(() => inputEl.focus(), 50);
       }
 
-      listEl.innerHTML = events.map(ev => {
-        const active = ev.id === selectedEventId;
-        const attCount = Array.isArray(ev.attendees) ? ev.attendees.length : 0;
-        return `
-          <div onclick="selectedEventId = '${escapeHtml(ev.id)}'; renderEventsView();" class="cursor-pointer p-3.5 rounded-xl border-2 transition ${
-            active ? 'bg-yellow-50 border-[#B45309]' : 'bg-white border-amber-200/80 hover:border-amber-400'
-          }">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-[#422006]">${escapeHtml(formatEventDateBadge(ev.date))}</span>
-              <span class="px-2 py-0.5 rounded-full bg-yellow-200 text-[#422006] text-[11px] font-extrabold">${attCount} Scanned</span>
-            </div>
-            <div class="text-sm font-bold text-[#1C1917] mt-1">${escapeHtml(ev.title)}</div>
-            <div class="text-xs text-amber-900/75 mt-0.5">${escapeHtml(ev.venue || '')} • ${escapeHtml(ev.time || '')}</div>
-          </div>
-        `;
-      }).join('');
-
-      const currentEvent = events.find(e => e.id === selectedEventId) || null;
-      if (!currentEvent) {
-        panelEl.innerHTML = `<div class="bg-white rounded-2xl border border-amber-200 p-6 text-sm text-amber-900/70">Select or add an event date to view attendance.</div>`;
-        return;
+      if (saveBtn) {
+        saveBtn.onclick = () => {
+          const updatedName = (inputEl?.value || '').trim();
+          if (!updatedName) {
+            showToast('Please enter a valid student name.', 'error');
+            return;
+          }
+          student.name = updatedName;
+          saveState();
+          closeModal('modal-student-actions');
+          renderStudentsByYear();
+          renderMembershipTable();
+          if (activeTab === 'events') renderEventsView();
+          showToast(`Updated name to ${updatedName}`, 'success');
+        };
       }
 
-      const attendees = Array.isArray(currentEvent.attendees) ? currentEvent.attendees : [];
-      panelEl.innerHTML = `
-        <div class="bg-white rounded-2xl border border-amber-200/80 shadow-sm p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-100 pb-3">
-            <div>
-              <h3 class="text-base font-extrabold text-[#422006]">${escapeHtml(currentEvent.title)}</h3>
-              <p class="text-xs text-amber-900/75 font-mono">${escapeHtml(currentEvent.date)} • ${escapeHtml(currentEvent.time || '')} • ${escapeHtml(currentEvent.venue || '')}</p>
-            </div>
-            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">${attendees.length} Present</span>
-          </div>
-          <div class="divide-y divide-amber-100">
-            ${attendees.length > 0 ? attendees.map((att, idx) => {
-              const st = (appState.students || []).find(s => s.id === att.studentId);
-              return `
-                <div class="py-2.5 flex items-center justify-between text-xs">
-                  <div>
-                    <span class="font-mono font-bold text-amber-800/70 mr-2">#${idx + 1}</span>
-                    <span class="font-bold text-[#1C1917]">${escapeHtml(st ? st.name : att.studentId)}</span>
-                    <span class="font-mono text-amber-900/70 ml-2">(${escapeHtml(att.studentId)})</span>
-                  </div>
-                  <span class="font-mono text-amber-900/75">${escapeHtml(att.timestamp)}</span>
-                </div>
-              `;
-            }).join('') : `<p class="py-4 text-xs text-amber-800/60">No student attendance scanned yet for this event.</p>`}
-          </div>
-        </div>
-      `;
+      if (removeBtn) {
+        removeBtn.onclick = () => {
+          appState.students = (appState.students || []).filter(s => String(s.id).toUpperCase() !== String(student.id).toUpperCase());
+          saveState();
+          closeModal('modal-student-actions');
+          renderStudentsByYear();
+          renderMembershipTable();
+          if (activeTab === 'events') renderEventsView();
+          showToast(`Removed ${student.name}`, 'success');
+        };
+      }
+
+      openModal('modal-student-actions');
+    }
+
+    function openModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (el) {
+        el.classList.remove('hidden');
+        refreshIcons();
+      }
+    }
+
+    function closeModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (el) {
+        el.classList.add('hidden');
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-emerald-950 text-emerald-100 border-emerald-500/60',
+        error: 'bg-rose-950 text-rose-100 border-rose-500/60',
+        warning: 'bg-amber-950 text-yellow-200 border-amber-500/60',
+        info: 'bg-[#422006] text-yellow-100 border-amber-400/50'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-bold shadow-lg transition ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.remove();
+      }, 3200);
     }
 
     function switchTab(tabName) {
       const validTabs = ['dashboard', 'students', 'membership', 'events', 'officers'];
       activeTab = validTabs.includes(tabName) ? tabName : 'dashboard';
 
-      document.querySelectorAll('.tab-view').forEach(view => {
-        view.classList.add('hidden');
+      validTabs.forEach((name) => {
+        const viewEl = document.getElementById(`view-${name}`);
+        const btnEl = document.getElementById(`tab-btn-${name}`);
+        if (viewEl) {
+          viewEl.classList.toggle('hidden', name !== activeTab);
+        }
+        if (btnEl) {
+          if (name === activeTab) {
+            btnEl.className = 'tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-extrabold bg-yellow-300 text-[#422006] shadow transition whitespace-nowrap';
+          } else {
+            btnEl.className = 'tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold text-amber-100 hover:bg-amber-900/60 transition whitespace-nowrap';
+          }
+        }
       });
-      const targetView = document.getElementById(`view-${activeTab}`);
-      if (targetView) targetView.classList.remove('hidden');
 
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.className = 'tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold text-amber-100/85 hover:text-white hover:bg-amber-950/40 transition whitespace-nowrap';
-      });
-      const activeBtn = document.getElementById(`tab-btn-${activeTab}`);
-      if (activeBtn) {
-        activeBtn.className = 'tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-extrabold bg-yellow-300 text-[#422006] shadow-sm transition whitespace-nowrap';
+      if (activeTab === 'students') {
+        renderStudentsByYear();
+      } else if (activeTab === 'membership') {
+        renderMembershipTable();
+      } else if (activeTab === 'events') {
+        renderEventsView();
+      } else if (activeTab === 'officers') {
+        renderOfficersAttendanceView();
       }
 
       updateGlobalKPIs();
-      if (activeTab === 'students') renderStudentsByYear();
-      if (activeTab === 'membership') renderMembershipTable();
-      if (activeTab === 'events') renderEventsView();
-      if (activeTab === 'officers') renderOfficersAttendanceView();
       refreshIcons();
     }
 
-    function enforcePortalLogin() {
-      const officers = Array.isArray(appState.officers) ? appState.officers : [];
-      if (officers.length === 0) {
-        closeModal('modal-portal-login');
-        openAddOfficerModal();
-        showToast('No officers added yet. Add your first officer to set your ID and passcode.', 'warning');
-        return false;
+    function renderMembershipTable() {
+      const tbody = document.getElementById('membership-table-body');
+      const unpaidChips = document.getElementById('mem-unpaid-chips');
+      const paidBadge = document.getElementById('membership-paid-badge');
+      const headingEl = document.getElementById('membership-table-heading');
+
+      const students = Array.isArray(appState.students) ? appState.students : [];
+      const searchVal = (document.getElementById('membership-search')?.value || '').trim().toLowerCase();
+      const filterVal = document.getElementById('membership-filter')?.value || 'Paid';
+
+      const paidStudents = students.filter(s => Boolean(s.paid));
+      if (paidBadge) paidBadge.textContent = `${paidStudents.length} Paid`;
+      if (headingEl) {
+        headingEl.textContent = filterVal === 'Paid'
+          ? 'List of Students Who Paid'
+          : filterVal === 'Unpaid'
+          ? 'Unpaid Students'
+          : 'All Students Membership Status';
       }
-      const activeUser = appState.loggedInOfficer;
-      if (!activeUser) {
-        openModal('modal-portal-login');
-        return false;
+
+      if (unpaidChips) {
+        const unpaidList = students.filter(s => !s.paid).slice(0, 8);
+        unpaidChips.innerHTML = unpaidList.length > 0
+          ? unpaidList.map(st => `
+              <button type="button" onclick="const inp = document.getElementById('mem-manual-input'); if (inp) { inp.value = '${escapeHtml(st.id)}'; handleMembershipManualScan(); }" class="px-2.5 py-1 rounded-lg bg-white hover:bg-yellow-100 border border-amber-300 text-xs font-mono font-bold text-[#422006] transition">
+                ${escapeHtml(st.id)} • ${escapeHtml(st.name.split(',')[0])}
+              </button>
+            `).join('')
+          : `<span class="text-xs font-semibold text-emerald-800">All students have paid!</span>`;
       }
-      const isApproved = officers.some(
-        o => o.id.toUpperCase() === String(activeUser.id || '').toUpperCase() && o.approved !== false
-      );
-      if (!isApproved) {
-        appState.loggedInOfficer = null;
-        saveState();
-        openModal('modal-portal-login');
-        showToast('Officer access is not yet approved.', 'error');
-        return false;
-      }
-      closeModal('modal-portal-login');
-      return true;
+
+      if (!tbody) return;
+      const filtered = students.filter(st => {
+        if (filterVal === 'Paid' && !st.paid) return false;
+        if (filterVal === 'Unpaid' && st.paid) return false;
+        if (!searchVal) return true;
+        return (
+          String(st.id || '').toLowerCase().includes(searchVal) ||
+          String(st.name || '').toLowerCase().includes(searchVal) ||
+          String(st.receiptNo || '').toLowerCase().includes(searchVal)
+        );
+      });
+
+      tbody.innerHTML = filtered.length > 0
+        ? filtered.map(st => `
+            <tr class="hover:bg-yellow-50/50">
+              <td class="py-3 px-4 font-mono text-xs font-bold text-[#422006]">${escapeHtml(st.id)}</td>
+              <td class="py-3 px-4 font-semibold text-[#1C1917]">${escapeHtml(st.name)}</td>
+              <td class="py-3 px-4 text-xs font-bold text-amber-900">${escapeHtml(st.year)}</td>
+              <td class="py-3 px-4">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${
+                  st.paid
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                    : 'bg-amber-100 text-[#B45309] border-amber-300'
+                }">${st.paid ? 'Paid' : 'Unpaid'}</span>
+              </td>
+              <td class="py-3 px-4 font-mono text-xs font-bold">${st.paid ? `₱${Number(st.amountPaid || defaultMembershipFee || 150).toFixed(2)}` : '—'}</td>
+              <td class="py-3 px-4 font-mono text-xs">${escapeHtml(st.receiptNo || '—')}</td>
+              <td class="py-3 px-4 text-xs text-amber-900/80">${escapeHtml(st.paidDate || '—')}</td>
+              <td class="py-3 px-4 text-right">
+                ${st.paid ? `<span class="text-xs font-bold text-emerald-700">Verified</span>` : `<button type="button" onclick="const inp = document.getElementById('mem-manual-input'); if (inp) { inp.value = '${escapeHtml(st.id)}'; handleMembershipManualScan(); }" class="px-2.5 py-1 rounded-lg bg-yellow-100 hover:bg-yellow-200 text-[#422006] border border-amber-300 text-xs font-extrabold">Mark Paid</button>`}
+              </td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="8" class="py-6 px-4 text-center text-xs text-amber-800/70">No matching student records found.</td></tr>`;
     }
 
-    function handlePortalLogin(e) {
+    function renderEventsView() {
+      const listEl = document.getElementById('events-list-container');
+      const countPill = document.getElementById('events-count-pill');
+      const panelEl = document.getElementById('event-attendance-panel');
+
+      const events = Array.isArray(appState.events) ? appState.events : [];
+      if (countPill) countPill.textContent = `${events.length} Events`;
+
+      if (!selectedEventId && events[0]) {
+        selectedEventId = events[0].id;
+      }
+
+      if (listEl) {
+        listEl.innerHTML = events.length > 0
+          ? events.map(ev => {
+              const active = ev.id === selectedEventId;
+              const attCount = Array.isArray(ev.attendees) ? ev.attendees.length : 0;
+              return `
+                <button type="button" onclick="selectedEventId = '${escapeHtml(ev.id)}'; renderEventsView();" class="w-full text-left p-3.5 rounded-xl border-2 transition ${
+                  active
+                    ? 'bg-yellow-50 border-[#B45309] shadow-sm'
+                    : 'bg-white border-amber-200 hover:bg-yellow-50/50'
+                }">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono text-xs font-extrabold text-[#B45309]">${escapeHtml(ev.date)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-[#422006]">${attCount} Scanned</span>
+                  </div>
+                  <div class="font-bold text-sm text-[#422006] mt-1">${escapeHtml(ev.title)}</div>
+                  <div class="text-xs text-amber-900/70 mt-0.5">${escapeHtml(ev.venue)} • ${escapeHtml(ev.time)}</div>
+                </button>
+              `;
+            }).join('')
+          : `<div class="p-4 text-xs text-amber-800/70">No events scheduled yet.</div>`;
+      }
+
+      if (!panelEl) return;
+      const currentEvent = events.find(ev => ev.id === selectedEventId) || events[0];
+      if (!currentEvent) {
+        panelEl.innerHTML = `<div class="bg-white rounded-2xl border border-amber-200 p-6 text-sm text-amber-900">Click <strong>Add Event Date</strong> to create an event for QR attendance.</div>`;
+        return;
+      }
+
+      const attendees = Array.isArray(currentEvent.attendees) ? currentEvent.attendees : [];
+      panelEl.innerHTML = `
+        <div class="bg-white rounded-2xl border-2 border-amber-300 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-100 pb-3">
+            <div>
+              <span class="text-xs font-mono font-extrabold text-[#B45309]">${escapeHtml(currentEvent.date)} • ${escapeHtml(currentEvent.category || 'Event')}</span>
+              <h3 class="text-lg font-extrabold text-[#422006]">${escapeHtml(currentEvent.title)}</h3>
+              <p class="text-xs text-amber-900/75">${escapeHtml(currentEvent.venue)} (${escapeHtml(currentEvent.time)})</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-yellow-200 text-[#422006] text-xs font-extrabold">${attendees.length} Present</span>
+          </div>
+
+          <form onsubmit="handleEventManualAttendance(event, '${escapeHtml(currentEvent.id)}')" class="flex gap-2">
+            <input type="text" id="event-manual-student-id" placeholder="Enter Student ID (e.g. 2024-10415-EE)" required class="flex-1 px-3.5 py-2 rounded-xl border border-amber-300 bg-yellow-50/40 font-mono text-sm uppercase focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#D97706] to-[#B45309] text-white text-xs font-bold shadow-sm">Record Attendance</button>
+          </form>
+
+          <div class="divide-y divide-amber-100 border border-amber-100 rounded-xl overflow-hidden">
+            ${attendees.length > 0 ? attendees.map((att, idx) => {
+              const st = (appState.students || []).find(s => String(s.id).toUpperCase() === String(att.studentId).toUpperCase());
+              return `
+                <div class="px-4 py-2.5 bg-white flex items-center justify-between text-xs">
+                  <div>
+                    <span class="font-bold text-[#422006]">${idx + 1}. ${escapeHtml(st ? st.name : att.studentId)}</span>
+                    <span class="font-mono text-amber-900/75 ml-2">${escapeHtml(att.studentId)}</span>
+                  </div>
+                  <span class="text-amber-900/70">${escapeHtml(att.timestamp || '')}</span>
+                </div>
+              `;
+            }).join('') : `<div class="p-4 text-xs text-amber-800/70 bg-yellow-50/30">No student attendance recorded for this event yet.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleEventManualAttendance(e, eventId) {
       if (e) e.preventDefault();
-      const idInput = document.getElementById('login-officer-id');
-      const passInput = document.getElementById('login-passcode');
-      const enteredId = idInput ? idInput.value.trim().toUpperCase() : '';
-      const enteredPass = passInput ? passInput.value : '';
+      const input = document.getElementById('event-manual-student-id');
+      const rawId = (input?.value || '').trim().toUpperCase();
+      if (!rawId) return;
 
-      const officer = (appState.officers || []).find(o => o.id.toUpperCase() === enteredId);
-      if (!officer) {
-        showToast('Officer ID not found.', 'error');
+      const ev = (appState.events || []).find(item => item.id === eventId);
+      if (!ev) return;
+      if (!Array.isArray(ev.attendees)) ev.attendees = [];
+
+      if (ev.attendees.some(a => String(a.studentId).toUpperCase() === rawId)) {
+        showToast(`${rawId} is already recorded for ${ev.title}.`, 'warning');
         return;
       }
 
-      const expectedPass = officer.passcode || PORTAL_PASSCODE;
-      if (enteredPass !== expectedPass) {
-        showToast('Invalid passcode.', 'error');
-        return;
-      }
+      ev.attendees.push({
+        studentId: rawId,
+        timestamp: formatTimestamp(new Date()),
+        method: 'Manual Entry'
+      });
 
-      if (officer.approved === false) {
-        showToast(`${officer.name} is still pending co-officer access approval.`, 'warning');
-        return;
-      }
-
-      appState.loggedInOfficer = { id: officer.id, name: officer.name, position: officer.position };
+      if (input) input.value = '';
       saveState();
-      if (passInput) passInput.value = '';
-      closeModal('modal-portal-login');
-      showToast(`Welcome, ${officer.name} (${officer.position})`, 'success');
-    }
-
-    function logoutPortal() {
-      appState.loggedInOfficer = null;
-      saveState();
-      openModal('modal-portal-login');
-      showToast('Signed out of portal.', 'warning');
-    }
-
-    function toggleOfficerAccessApproval(officerId) {
-      const officer = (appState.officers || []).find(o => o.id === officerId);
-      if (!officer) return;
-      officer.approved = officer.approved === false ? true : false;
-      saveState();
-      renderOfficersAttendanceView();
-      showToast(
-        officer.approved
-          ? `Approved portal access for ${officer.name}`
-          : `Revoked portal access for ${officer.name}`,
-        officer.approved ? 'success' : 'warning'
-      );
-    }
-
-    function getOfficerSessionRecords(sessionId) {
-      if (!appState.officerAttendance || typeof appState.officerAttendance !== 'object') {
-        appState.officerAttendance = {};
-      }
-      if (!Array.isArray(appState.officerAttendance[sessionId])) {
-        appState.officerAttendance[sessionId] = [];
-      }
-      return appState.officerAttendance[sessionId];
-    }
-
-    async function selectOfficerSession(sessionId) {
-      if (activeCameraScope === 'officer' || activeHtml5Qr) {
-        await stopActiveCamera();
-      }
-      selectedOfficerEventId = sessionId;
-      renderOfficersAttendanceView();
+      playBeep('success');
+      renderEventsView();
+      showToast(`Attendance recorded for ${rawId}`, 'success');
     }
 
     function renderOfficersAttendanceView() {
-      const sessionsEl = document.getElementById('officer-sessions-list');
-      const accessListEl = document.getElementById('officer-access-list');
-      const approvedCountEl = document.getElementById('officer-approved-count');
       const rosterEl = document.getElementById('officer-roster-list');
-      const chipsEl = document.getElementById('off-quick-chips');
+      const rosterCount = document.getElementById('officer-roster-count');
       const tbody = document.getElementById('officer-attendance-tbody');
-      const presentPill = document.getElementById('officer-present-pill');
-      const rosterCountEl = document.getElementById('officer-roster-count');
-      const activeSessionLabel = document.getElementById('officer-active-session-label');
-      const logCountEl = document.getElementById('off-log-count');
-      const logDateLabel = document.getElementById('off-log-date-label');
-
-      if (!sessionsEl || !tbody) return;
+      const logCount = document.getElementById('off-log-count');
+      const quickChips = document.getElementById('off-quick-chips');
 
       const officers = Array.isArray(appState.officers) ? appState.officers : [];
-      if (rosterCountEl) rosterCountEl.textContent = String(officers.length);
-      if (approvedCountEl) {
-        const approvedNum = officers.filter(o => o.approved !== false).length;
-        approvedCountEl.textContent = `${approvedNum} Approved`;
-      }
-
-      if (accessListEl) {
-        accessListEl.innerHTML = officers.length > 0
-          ? officers.map(off => {
-              const isApproved = off.approved !== false;
-              return `
-                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-amber-200/80 bg-yellow-50/40 text-xs">
-                  <div class="min-w-0">
-                    <div class="font-bold text-[#422006] truncate">${escapeHtml(off.name)}</div>
-                    <div class="text-[11px] text-amber-900/75 truncate">${escapeHtml(off.position)}</div>
-                  </div>
-                  <button type="button" onclick="toggleOfficerAccessApproval('${escapeHtml(off.id)}')" class="px-2.5 py-1 rounded-lg font-extrabold text-[11px] border transition shrink-0 ${
-                    isApproved
-                      ? 'bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200'
-                      : 'bg-amber-100 text-[#B45309] border-amber-300 hover:bg-amber-200'
-                  }">
-                    ${isApproved ? 'Approved' : 'Approve'}
-                  </button>
-                </div>
-              `;
-            }).join('')
-          : `<p class="text-xs text-amber-800/60 italic">No co-officers listed.</p>`;
-      }
-
-      if (appState.events.length > 0 && (!selectedOfficerEventId || !appState.events.some(e => e.id === selectedOfficerEventId))) {
-        selectedOfficerEventId = appState.events[0].id;
-      }
-
-      const currentSession = appState.events.find(e => e.id === selectedOfficerEventId) || appState.events[0] || null;
-      const activeSessionKey = currentSession ? currentSession.id : 'GENERAL-SESSION';
-      const records = getOfficerSessionRecords(activeSessionKey);
-
-      if (presentPill) presentPill.textContent = `${records.length} Present`;
-      if (logCountEl) logCountEl.textContent = String(records.length);
-      if (logDateLabel) {
-        logDateLabel.textContent = currentSession ? `${formatEventDateBadge(currentSession.date)} • ${currentSession.title}` : formatLiveWeekdayDate(new Date());
-      }
-      if (activeSessionLabel) {
-        activeSessionLabel.textContent = currentSession
-          ? `Officers Session • ${currentSession.date} (${currentSession.title})`
-          : `Officers Session • ${formatLiveWeekdayDate(new Date())}`;
-      }
-
-      if (appState.events.length > 0) {
-        sessionsEl.innerHTML = appState.events.map(ev => {
-          const isSelected = ev.id === activeSessionKey;
-          const count = getOfficerSessionRecords(ev.id).length;
-          return `
-            <div onclick="selectOfficerSession('${escapeHtml(ev.id)}')" class="cursor-pointer p-3 rounded-xl border-2 transition ${
-              isSelected
-                ? 'bg-gradient-to-r from-yellow-100 to-amber-50 border-[#B45309] shadow-sm'
-                : 'bg-white border-amber-200/80 hover:border-amber-400 hover:bg-yellow-50/50'
-            }">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-[#422006]">${escapeHtml(formatEventDateBadge(ev.date))}</span>
-                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-yellow-200 text-[#422006] border border-amber-300">${count}</span>
-              </div>
-              <p class="text-xs font-bold text-[#713F12] mt-1 truncate">${escapeHtml(ev.title)}</p>
-            </div>
-          `;
-        }).join('');
-      } else {
-        sessionsEl.innerHTML = `<div class="p-3 rounded-xl bg-yellow-50 border border-amber-200 text-xs font-bold text-[#422006]">${escapeHtml(formatLiveWeekdayDate(new Date()))}</div>`;
-      }
+      if (rosterCount) rosterCount.textContent = String(officers.length);
 
       if (rosterEl) {
         rosterEl.innerHTML = officers.length > 0
-          ? officers.map(off => {
-              const present = records.some(r => r.officerId === off.id);
-              return `
-                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-amber-200/80 bg-yellow-50/40 text-xs">
-                  <div class="min-w-0">
-                    <div class="font-bold text-[#422006] truncate">${escapeHtml(off.name)}</div>
-                    <div class="text-[11px] text-amber-900/75 truncate">${escapeHtml(off.position)} • <span class="font-mono">${escapeHtml(off.id)}</span></div>
-                  </div>
-                  ${present
-                    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[11px] shrink-0">Present</span>`
-                    : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-[#B45309] border border-amber-300 font-bold text-[11px] shrink-0">Pending</span>`
-                  }
+          ? officers.map(off => `
+              <div class="p-2.5 rounded-xl bg-yellow-50/70 border border-amber-200 flex items-center justify-between text-xs">
+                <div>
+                  <div class="font-bold text-[#422006]">${escapeHtml(off.name)}</div>
+                  <div class="text-amber-900/75">${escapeHtml(off.role)} • <span class="font-mono">${escapeHtml(off.id)}</span></div>
                 </div>
-              `;
-            }).join('')
-          : `<p class="text-xs text-amber-800/60 italic">No officers listed.</p>`;
+              </div>
+            `).join('')
+          : `<div class="p-3 text-xs text-amber-800/70">No officers added yet. Click <strong>Add Officer</strong> to create one.</div>`;
       }
 
-      if (chipsEl) {
-        chipsEl.innerHTML = officers.map(off => {
-          const present = records.some(r => r.officerId === off.id);
-          return `
-            <button type="button" onclick="processOfficerScan('${escapeHtml(off.id)}')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs transition ${
-              present
-                ? 'border-emerald-200 bg-emerald-50/70 text-emerald-800'
-                : 'border-amber-300 bg-white hover:bg-amber-100 text-[#422006]'
-            }">
-              <span class="font-mono font-bold">${escapeHtml(off.id)}</span>
-              <span class="truncate max-w-[110px]">${escapeHtml(off.name.split(',')[0])}</span>
-              ${present ? '<i data-lucide="check" class="w-3 h-3 text-emerald-600"></i>' : ''}
-            </button>
-          `;
-        }).join('');
+      if (quickChips) {
+        quickChips.innerHTML = officers.length > 0
+          ? officers.map(off => `
+              <button type="button" onclick="processOfficerScan('${escapeHtml(off.id)}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-yellow-100 border border-amber-300 text-xs font-mono font-bold text-[#422006]">
+                ${escapeHtml(off.id)}
+              </button>
+            `).join('')
+          : `<span class="text-xs text-amber-800/70">Add an officer to enable quick-tap QR.</span>`;
       }
 
-      tbody.innerHTML = records.length > 0
-        ? records.map((rec, idx) => {
-            const off = officers.find(o => o.id === rec.officerId);
-            return `
-              <tr class="hover:bg-yellow-50/70 transition">
-                <td class="py-3 px-4 text-xs font-mono text-amber-800/70">${idx + 1}</td>
-                <td class="py-3 px-4 font-mono text-xs font-bold text-[#422006] whitespace-nowrap">${escapeHtml(rec.officerId)}</td>
-                <td class="py-3 px-4">
-                  <div class="font-bold text-[#1C1917] text-sm">${escapeHtml(off ? off.name : 'Unknown Officer')}</div>
-                  <div class="text-xs font-semibold text-[#B45309]">${escapeHtml(off ? off.position : 'Officer')}</div>
-                </td>
-                <td class="py-3 px-4 text-xs text-amber-900 font-mono whitespace-nowrap">${escapeHtml(rec.timestamp)}</td>
-                <td class="py-3 px-4 whitespace-nowrap">
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                    ${escapeHtml(rec.method)}
-                  </span>
-                </td>
+      const evKey = selectedOfficerEventId || (appState.events?.[0]?.id) || 'EVT-01';
+      const logs = Array.isArray(appState.officerAttendance?.[evKey]) ? appState.officerAttendance[evKey] : [];
+      if (logCount) logCount.textContent = String(logs.length);
+
+      if (tbody) {
+        tbody.innerHTML = logs.length > 0
+          ? logs.map((entry, i) => `
+              <tr>
+                <td class="py-2.5 px-4 font-mono text-xs">${i + 1}</td>
+                <td class="py-2.5 px-4 font-mono text-xs font-bold text-[#422006]">${escapeHtml(entry.officerId)}</td>
+                <td class="py-2.5 px-4 text-xs font-semibold">${escapeHtml(entry.officerName)} (${escapeHtml(entry.role)})</td>
+                <td class="py-2.5 px-4 text-xs text-amber-900/80">${escapeHtml(entry.timestamp)}</td>
+                <td class="py-2.5 px-4 text-xs font-bold">${escapeHtml(entry.method || 'Manual')}</td>
               </tr>
-            `;
-          }).join('')
-        : `<tr><td colspan="5" class="py-10 text-center text-sm text-amber-800/60">No officer attendance recorded for this date yet.</td></tr>`;
-
-      refreshIcons();
+            `).join('')
+          : `<tr><td colspan="5" class="py-5 px-4 text-center text-xs text-amber-800/70">No officer attendance recorded yet.</td></tr>`;
+      }
     }
 
-    function handleOfficerManualScan(e) {
-      if (e) e.preventDefault();
-      const input = document.getElementById('off-manual-input');
-      if (!input) return;
-      const val = input.value.trim().toUpperCase();
-      if (!val) return;
-      input.value = '';
-      processOfficerScan(val);
-    }
+    function processOfficerScan(rawId) {
+      const cleanId = String(rawId || '').trim().toUpperCase();
+      if (!cleanId) return;
 
-    function processOfficerScan(rawPayload) {
-      const officerId = String(rawPayload || '').trim().toUpperCase();
-      if (!officerId) return;
-
-      const officers = Array.isArray(appState.officers) ? appState.officers : [];
-      const officer = officers.find(o => o.id.toUpperCase() === officerId);
-      const banner = document.getElementById('off-scan-banner');
-
+      const officer = (appState.officers || []).find(o => String(o.id).toUpperCase() === cleanId);
       if (!officer) {
         playBeep('error');
-        const msg = `Officer ID "${officerId}" not found in Officers list.`;
-        if (banner) {
-          banner.className = 'mt-3 p-2.5 rounded-xl bg-rose-950/90 border border-rose-500/60 text-xs text-rose-200 flex items-center gap-2 font-semibold';
-          banner.innerHTML = `<i data-lucide="x-circle" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(msg)}</span>`;
-        }
-        showToast(msg, 'error');
-        refreshIcons();
+        showToast(`Officer ID "${cleanId}" not found.`, 'error');
         return;
       }
 
-      const currentSession = appState.events.find(e => e.id === selectedOfficerEventId) || appState.events[0] || null;
-      const sessionKey = currentSession ? currentSession.id : 'GENERAL-SESSION';
-      const records = getOfficerSessionRecords(sessionKey);
+      const evKey = selectedOfficerEventId || (appState.events?.[0]?.id) || 'EVT-01';
+      if (!appState.officerAttendance[evKey]) {
+        appState.officerAttendance[evKey] = [];
+      }
 
-      if (records.some(r => r.officerId === officer.id)) {
-        playBeep('error');
-        const msg = `${officer.name} (${officer.position}) is ALREADY recorded.`;
-        if (banner) {
-          banner.className = 'mt-3 p-2.5 rounded-xl bg-amber-950/90 border border-amber-500/60 text-xs text-amber-200 flex items-center gap-2 font-semibold';
-          banner.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(msg)}</span>`;
-        }
-        showToast('Officer already recorded for this session!', 'warning');
-        refreshIcons();
+      if (appState.officerAttendance[evKey].some(item => String(item.officerId).toUpperCase() === cleanId)) {
+        showToast(`${officer.name} is already recorded.`, 'warning');
         return;
       }
 
-      const ts = formatTimestamp(new Date());
-      records.unshift({
+      appState.officerAttendance[evKey].push({
         officerId: officer.id,
-        timestamp: ts,
-        method: 'QR Scan'
+        officerName: officer.name,
+        role: officer.role,
+        timestamp: formatTimestamp(new Date()),
+        method: 'Officer Entry'
       });
 
       saveState();
       playBeep('success');
       renderOfficersAttendanceView();
+      showToast(`Officer recorded: ${officer.name}`, 'success');
+    }
 
-      const updatedBanner = document.getElementById('off-scan-banner');
-      if (updatedBanner) {
-        updatedBanner.className = 'mt-3 p-2.5 rounded-xl bg-emerald-950/95 border border-emerald-500/60 text-xs text-emerald-200 flex items-center gap-2 font-bold';
-        updatedBanner.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>RECORDED: ${escapeHtml(officer.name)} (${escapeHtml(officer.position)})</span>`;
-      }
-      showToast(`Officer Attendance Saved: ${officer.name}`, 'success');
-      refreshIcons();
+    function handleOfficerManualScan(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('off-manual-input');
+      const val = (input?.value || '').trim().toUpperCase();
+      if (!val) return;
+      processOfficerScan(val);
+      if (input) input.value = '';
     }
 
     function openAddOfficerModal() {
-      const nextNum = String((appState.officers?.length || 0) + 1).padStart(2, '0');
       const idEl = document.getElementById('new-officer-id');
       const nameEl = document.getElementById('new-officer-name');
       const roleEl = document.getElementById('new-officer-role');
       const passEl = document.getElementById('new-officer-passcode');
-      if (idEl) idEl.value = `OFF-2026-${nextNum}`;
+      const nextIdx = String((appState.officers?.length || 0) + 1).padStart(2, '0');
+      if (idEl) idEl.value = `OFF-2026-${nextIdx}`;
       if (nameEl) nameEl.value = '';
       if (roleEl) roleEl.value = '';
       if (passEl) passEl.value = PORTAL_PASSCODE;
@@ -1843,141 +1783,100 @@
 
     function handleAddOfficer(e) {
       if (e) e.preventDefault();
-      const idEl = document.getElementById('new-officer-id');
-      const nameEl = document.getElementById('new-officer-name');
-      const roleEl = document.getElementById('new-officer-role');
-      const passEl = document.getElementById('new-officer-passcode');
+      const id = (document.getElementById('new-officer-id')?.value || '').trim().toUpperCase();
+      const name = (document.getElementById('new-officer-name')?.value || '').trim();
+      const role = (document.getElementById('new-officer-role')?.value || '').trim();
+      const passcode = (document.getElementById('new-officer-passcode')?.value || PORTAL_PASSCODE).trim();
 
-      const id = idEl ? idEl.value.trim().toUpperCase() : '';
-      const name = nameEl ? nameEl.value.trim() : '';
-      const position = roleEl ? roleEl.value.trim() : '';
-      const passcode = passEl && passEl.value.trim() ? passEl.value.trim() : PORTAL_PASSCODE;
-
-      if (!id || !name || !position) {
+      if (!id || !name || !role) {
         showToast('Please complete Officer ID, Name, and Position.', 'error');
         return;
       }
 
-      if (!Array.isArray(appState.officers)) {
-        appState.officers = [];
-      }
-
-      if (appState.officers.some(o => o.id === id)) {
-        showToast('Officer ID already exists!', 'error');
+      if (!Array.isArray(appState.officers)) appState.officers = [];
+      if (appState.officers.some(o => String(o.id).toUpperCase() === id)) {
+        showToast('Officer ID already exists.', 'error');
         return;
       }
 
-      appState.officers.push({ id, name, position, passcode, approved: true });
-      if (!appState.loggedInOfficer) {
-        appState.loggedInOfficer = { id, name, position };
-      }
+      const newOfficer = { id, name, role, passcode };
+      appState.officers.push(newOfficer);
+      appState.loggedInOfficer = newOfficer;
       saveState();
       closeModal('modal-add-officer');
-      if (activeTab === 'officers') {
-        renderOfficersAttendanceView();
+      closeModal('modal-portal-login');
+      renderOfficersAttendanceView();
+      showToast(`Added & signed in officer: ${name}`, 'success');
+    }
+
+    function enforcePortalLogin() {
+      if (!appState.loggedInOfficer) {
+        openModal('modal-portal-login');
       }
-      showToast(`Added Officer: ${name} (${id})`, 'success');
     }
 
-    function exportOfficerAttendanceCSV() {
-      const currentSession = appState.events.find(e => e.id === selectedOfficerEventId) || appState.events[0] || null;
-      const sessionKey = currentSession ? currentSession.id : 'GENERAL-SESSION';
-      const records = getOfficerSessionRecords(sessionKey);
-      const officers = Array.isArray(appState.officers) ? appState.officers : [];
+    function handlePortalLogin(e) {
+      if (e) e.preventDefault();
+      const enteredId = (document.getElementById('login-officer-id')?.value || '').trim().toUpperCase();
+      const enteredPass = (document.getElementById('login-passcode')?.value || '').trim();
 
-      const headers = ['No.', 'Officer ID', 'Full Name', 'Position', 'Timestamp', 'Method'];
-      const rows = records.map((rec, index) => {
-        const off = officers.find(o => o.id === rec.officerId) || {};
-        return [
-          index + 1,
-          rec.officerId,
-          `"${String(off.name || 'Unknown').replace(/"/g, '""')}"`,
-          `"${String(off.position || '').replace(/"/g, '""')}"`,
-          rec.timestamp,
-          rec.method
-        ].join(',');
-      });
+      const matched = (appState.officers || []).find(
+        o => String(o.id).toUpperCase() === enteredId && (o.passcode || PORTAL_PASSCODE) === enteredPass
+      );
 
-      const csvContent = [headers.join(','), ...rows].join('\n');
-      const dateTag = currentSession ? currentSession.date : new Date().toISOString().slice(0, 10);
-      downloadCSVFile(csvContent, `IIEE_Officers_Attendance_${dateTag}.csv`);
-      showToast('Officers attendance exported to CSV', 'success');
+      if (matched || ((appState.officers || []).length === 0 && enteredPass === PORTAL_PASSCODE)) {
+        appState.loggedInOfficer = matched || {
+          id: enteredId || 'OFF-2026-01',
+          name: 'Chapter Officer',
+          role: 'Officer',
+          passcode: PORTAL_PASSCODE
+        };
+        saveState();
+        closeModal('modal-portal-login');
+        showToast(`Signed in as ${appState.loggedInOfficer.name}`, 'success');
+      } else {
+        showToast('Invalid Officer ID or Passcode.', 'error');
+      }
     }
 
-    function formatEventDateBadge(isoDate) {
-      if (!isoDate) return 'TBD';
-      const parts = String(isoDate).split('-');
-      if (parts.length !== 3) return isoDate;
-      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      if (Number.isNaN(d.getTime())) return isoDate;
-      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    }
-
-    function openModal(id) {
-      const modal = document.getElementById(id);
-      if (modal) modal.classList.remove('hidden');
-      refreshIcons();
-    }
-
-    function closeModal(id) {
-      const modal = document.getElementById(id);
-      if (modal) modal.classList.add('hidden');
-    }
-
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-      const toast = document.createElement('div');
-
-      const styles =
-        type === 'success' ? 'bg-slate-900 text-white border-emerald-500' :
-        type === 'warning' ? 'bg-slate-900 text-amber-200 border-amber-500' :
-        'bg-rose-950 text-white border-rose-500';
-
-      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border-l-4 shadow-xl text-xs font-semibold transition-all duration-300 ${styles}`;
-      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
-
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(8px)';
-        setTimeout(() => {
-          if (toast.parentNode) toast.parentNode.removeChild(toast);
-        }, 300);
-      }, 3200);
+    function logoutPortal() {
+      appState.loggedInOfficer = null;
+      saveState();
+      openModal('modal-portal-login');
     }
 
     function confirmResetDemoData() {
       const titleEl = document.getElementById('confirm-title');
       const msgEl = document.getElementById('confirm-message');
       const proceedBtn = document.getElementById('confirm-proceed-btn');
-
       if (titleEl) titleEl.textContent = 'Reset Demo Data?';
-      if (msgEl) msgEl.textContent = 'This will restore the default 1st–4th Year IIEE-DWCL-SC student list, multi-date events, attendance logs, and membership payment records.';
+      if (msgEl) msgEl.textContent = 'This will restore the default students, events, and fee settings in your browser.';
       if (proceedBtn) {
-        proceedBtn.onclick = async () => {
-          if (activeCameraScope || activeHtml5Qr) {
-            await stopActiveCamera();
-          }
-          try {
-            localStorage.removeItem(STORAGE_KEY);
-          } catch (e) {}
+        proceedBtn.onclick = () => {
+          localStorage.removeItem(STORAGE_KEY);
           appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
-          defaultMembershipFee = 150;
-          selectedYearFilter = 'ALL';
-          selectedEventId = appState.events[0]?.id || null;
-          selectedOfficerEventId = appState.events[0]?.id || null;
-          const ledgerFeeEl = document.getElementById('ledger-default-fee');
-          const labelFeeEl = document.getElementById('mem-scan-fee-label');
-          if (ledgerFeeEl) ledgerFeeEl.value = defaultMembershipFee;
-          if (labelFeeEl) labelFeeEl.textContent = defaultMembershipFee;
+          defaultMembershipFee = appState.defaultFee || 150;
           saveState();
           closeModal('modal-confirm');
-          switchTab(activeTab);
-          showToast('Demo data restored to defaults', 'success');
+          switchTab('dashboard');
+          showToast('Demo data restored.', 'success');
         };
       }
       openModal('modal-confirm');
+    }
+
+    function exportOfficerAttendanceCSV() {
+      const evKey = selectedOfficerEventId || (appState.events?.[0]?.id) || 'EVT-01';
+      const rows = (appState.officerAttendance?.[evKey] || []).map((entry, idx) => [
+        idx + 1,
+        entry.officerId,
+        `"${String(entry.officerName || '').replace(/"/g, '""')}"`,
+        `"${String(entry.role || '').replace(/"/g, '""')}"`,
+        `"${String(entry.timestamp || '').replace(/"/g, '""')}"`,
+        entry.method || 'Manual'
+      ].join(','));
+      downloadCSVFile(['#,Officer ID,Name,Position,Timestamp,Method', ...rows].join('\n'), `IIEE_Officers_Attendance_${evKey}.csv`);
+      showToast('Officer attendance exported to CSV.', 'success');
     }
 
     function generateReceiptNumber() {
